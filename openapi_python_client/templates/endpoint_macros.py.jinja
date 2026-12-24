@@ -74,7 +74,8 @@ _kwargs["content"] = body.payload
 {% set property = body.prop %}
 {% import "property_templates/" + property.template as prop_template %}
 {% if prop_template.transform %}
-{{ prop_template.transform(property, property.python_name, "_kwargs[\"json\"]") }}
+{# A subscript is not a valid target for a type declaration #}
+{{ prop_template.transform(property, property.python_name, "_kwargs[\"json\"]", declare_type=False) }}
 {% else %}
 _kwargs["json"] = {{ property.python_name }}
 {% endif %}
