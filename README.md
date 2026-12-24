@@ -189,7 +189,7 @@ This config tells the generator to treat a given content type like another.
 
 ```yaml
 content_type_overrides:
-  application/zip: application/octet-stream
+  application/gzip: application/octet-stream
 ```
 
 ## Supported Extensions
