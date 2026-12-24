@@ -6,7 +6,7 @@ import openapi_python_client.schema as oai
 from openapi_python_client.parser import responses
 from openapi_python_client.parser.errors import ParseError, PropertyError
 from openapi_python_client.parser.properties import Schemas
-from openapi_python_client.parser.responses import JSON_SOURCE, NONE_SOURCE, Response, response_from_data
+from openapi_python_client.parser.responses import BYTES_SOURCE, JSON_SOURCE, NONE_SOURCE, Response, response_from_data
 
 MODULE_NAME = "openapi_python_client.parser.responses"
 
@@ -142,6 +142,36 @@ def test_response_from_data_property(mocker, any_property_factory):
         schemas=Schemas(),
         parent_name="parent",
         config=config,
+    )
+
+
+@pytest.mark.parametrize("content_type", ["text/csv", "application/json", "application/octet-stream"])
+def test_response_from_data_file_reads_bytes(content_type, file_property_factory):
+    data = oai.Response.model_construct(
+        description="",
+        content={
+            content_type: oai.MediaType.model_construct(
+                media_type_schema=oai.Schema.model_construct(type="string", schema_format="binary")
+            )
+        },
+    )
+    config = MagicMock()
+    config.content_type_overrides = {}
+
+    response, _ = response_from_data(
+        status_code=200,
+        data=data,
+        schemas=Schemas(),
+        responses={},
+        parent_name="parent",
+        config=config,
+    )
+
+    assert response == Response(
+        status_code=200,
+        prop=file_property_factory(name="response_200"),
+        source=BYTES_SOURCE,
+        data=data,
     )
 
 
