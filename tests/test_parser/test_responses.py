@@ -145,7 +145,10 @@ def test_response_from_data_property(mocker, any_property_factory):
     )
 
 
-@pytest.mark.parametrize("content_type", ["text/csv", "application/json", "application/octet-stream"])
+@pytest.mark.parametrize(
+    "content_type",
+    ["text/csv", "application/json", "application/octet-stream", "application/pdf", "application/zip"],
+)
 def test_response_from_data_file_reads_bytes(content_type, file_property_factory):
     data = oai.Response.model_construct(
         description="",
@@ -265,10 +268,10 @@ def test_response_from_data_ref_to_response_that_is_a_ref(mocker, any_property_f
 def test_response_from_data_content_type_overrides(any_property_factory):
     data = oai.Response.model_construct(
         description="",
-        content={"application/zip": oai.MediaType.model_construct()},
+        content={"application/gzip": oai.MediaType.model_construct()},
     )
     config = MagicMock()
-    config.content_type_overrides = {"application/zip": "application/octet-stream"}
+    config.content_type_overrides = {"application/gzip": "application/octet-stream"}
     response, schemas = response_from_data(
         status_code=200,
         data=data,

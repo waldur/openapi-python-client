@@ -42,10 +42,36 @@ paths:
           content:
             application/json:
               schema: {"type": "string", "format": "binary"}
+  /pdf:
+    get:
+      operationId: get_pdf
+      responses:
+        "200":
+          description: A file
+          content:
+            application/pdf:
+              schema: {"type": "string", "format": "binary"}
+  /zip:
+    get:
+      operationId: get_zip
+      responses:
+        "200":
+          description: A file
+          content:
+            application/zip:
+              schema: {"type": "string", "format": "binary"}
 """)
 @with_generated_code_import(".client.Client")
 class TestFileResponses:
-    @pytest.mark.parametrize("name,content_type", [("get_csv", "text/csv"), ("get_json", "application/json")])
+    @pytest.mark.parametrize(
+        "name,content_type",
+        [
+            ("get_csv", "text/csv"),
+            ("get_json", "application/json"),
+            ("get_pdf", "application/pdf"),
+            ("get_zip", "application/zip"),
+        ],
+    )
     def test_file_response_returns_bytes(self, generated_client, Client, name, content_type):
         endpoint = generated_client.import_module(f".api.default.{name}")
         client = _client(
